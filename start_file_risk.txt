@@ -1,0 +1,46 @@
+3
+Jhon verde
+Camilo rojo
+Sebastian azul
+1 verde 5
+2 verde 3
+3 rojo 4
+4 rojo 3
+5 azul 2
+6 azul 3
+7 verde 4
+8 verde 3
+9 rojo 4
+10 rojo 4
+11 rojo 5
+12 azul 3
+13 azul 4
+14 verde 3
+15 verde 2
+16 rojo 3
+17 rojo 3
+18 azul 3
+19 azul 3
+20 verde 2
+21 azul 3
+22 azul 3
+23 rojo 4
+24 rojo 2
+25 verde 4
+26 verde 3
+27 azul 2
+28 azul 3
+29 rojo 3
+30 rojo 3
+31 verde 3
+32 verde 2
+33 azul 2
+34 azul 3
+35 rojo 3
+36 rojo 3
+37 verde 2
+38 verde 3
+39 azul 4
+40 azul 3
+41 rojo 3
+42 rojo 4

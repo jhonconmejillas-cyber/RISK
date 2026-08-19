@@ -58,7 +58,6 @@ void GameManager::deserializacion(std::string * buffer){
             std::vector<player> p;
 
             jugador.nombre = buffer[j];
-            std::cout<<"primer stoi"<<std::endl;
             jugador.color = buffer[j+1];
             jugador.numero_unidades_total = amountInfranty; 
             p.push_back(jugador);
@@ -70,13 +69,10 @@ void GameManager::deserializacion(std::string * buffer){
         for(int s = firstTerritory; s<lastTerritorio;s+=3){
             territory territorio;
             std::vector<territory> t;
-
-        std::cout<<"se crea vector t"<<std::endl;
+    
             territorio.id = stoi(buffer[s]);
-            std::cout<<"2 stoi"<<std::endl;
             territorio.color = buffer[s+1];
             territorio.numero_unidades = stoi(buffer[s+2]);
-            std::cout<<"3 stoi"<<std::endl;
             t.push_back(territorio);
             setTerritorios(t);
         }  

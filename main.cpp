@@ -90,7 +90,7 @@ int main() {
             if (instruccion.size() == 2) { // Cambiado 'tokens' por 'instruccion'
                 std::string archivo = instruccion[1]; // Cambiado 'tokens' por 'instruccion'
                 std::cout << "Validando inicializacion con el archivo: " << archivo << "..." << std::endl;
-                juego.readStartFile(archivo); // Llamada a la función readStartFile con el nombre del archivo proporcionado por el usuario
+                bool read = juego.readStartFile(archivo); // Llamada a la función readStartFile con el nombre del archivo proporcionado por el usuario
             } else {
                 std::cout << "Comando incompleto o incorrecto. Uso: inicializar <archivo_inicio.txt>" << std::endl;
             }

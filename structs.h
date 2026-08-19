@@ -7,6 +7,8 @@
 #include <sstream>
 #include <fstream>
 
+
+
 struct territory{
     int id;
     std::string color;
@@ -14,22 +16,24 @@ struct territory{
 };
 
 struct player{
-    int id;
+    std::string nombre;
     std::string color;
     int numero_unidades_total;
-    std::vector<territory> territorios;
 };
 
 class GameManager{
 
     private:
-        std::vector<territory> territorio;
+        std::vector<territory> territorios;
         std::vector<player> jugadores;
         bool juego_iniciado = false;
     public:
         GameManager(); // Constructor por defecto
-        void readStartFile(std::string fileName);
-};
+        bool readStartFile(std::string fileName);
+        void deserializacion(std::string * buffer);
+        void setTerritorios(std::vector<territory> t);
+        void setJugadores(std::vector<player> p);
 
+};
 
 #endif

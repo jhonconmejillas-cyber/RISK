@@ -23,7 +23,6 @@ bool GameManager::readStartFile(std::string fileName){
             i++;
         }
         file.close();
-        std::cout<<"se logro lectura de lineas"<<std::endl;
     }else{
         std::cout<< " no se puede abrir el archivo"<<std::endl;
     }
@@ -53,8 +52,7 @@ void GameManager::deserializacion(std::string * buffer){
                 amountInfranty=20;
             break;
         }
-        std::cout<<"se logro cantidad de jugadores e infanteria"<<std::endl;
-            int firstTerritory;
+            
         for(int j = 1; j<(amountP*2);j+=2){
             player jugador; 
             std::vector<player> p;
@@ -65,15 +63,14 @@ void GameManager::deserializacion(std::string * buffer){
             jugador.numero_unidades_total = amountInfranty; 
             p.push_back(jugador);
                 setJugadores(p);
-
-            firstTerritory = j;
             std::cout<<"jugadores agregados"<<std::endl;
         }
-
+            int firstTerritory=(amountP*2) +1 ;
          int lastTerritorio = (firstTerritory+ (42*3));
-        for(int s = firstTerritory + 1; s<= lastTerritorio;s+=3){
+        for(int s = firstTerritory; s<lastTerritorio;s+=3){
             territory territorio;
             std::vector<territory> t;
+
         std::cout<<"se crea vector t"<<std::endl;
             territorio.id = stoi(buffer[s]);
             std::cout<<"2 stoi"<<std::endl;

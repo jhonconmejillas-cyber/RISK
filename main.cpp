@@ -118,7 +118,12 @@ int main() {
                 std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
                 continue;
             }
+            
             if (instruccion.size() == 2) {
+                if(!nombreValido(instruccion[1])){
+                std::cout<<"El nombre del jugador no es valido, debe ser menor a 9 caracteres y no contener espacios"<<std::endl;
+                continue;
+                }
                 std::string nombre_jugador = instruccion[1];
                 std::cout << "Procesando obtencion de unidades para el jugador: " << nombre_jugador << "..." << std::endl;
             } else {
@@ -132,8 +137,13 @@ int main() {
                 std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
                 continue;
             }
+           
             
             if (instruccion.size() == 2) {
+                 if(!nombreValido(instruccion[1])){
+                std::cout<<"El nombre del jugador no es valido, debe ser menor a 9 caracteres y no contener espacios"<<std::endl;
+                continue;
+                }
                 std::string nombre_jugador = instruccion[1];
                 std::cout << "Procesando ataque para el jugador: " << nombre_jugador << "..." << std::endl;
             } else {
@@ -146,7 +156,12 @@ int main() {
                 std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
                 continue;
             }
+            
             if (instruccion.size() == 2) {
+                if(!nombreValido(instruccion[1])){
+                std::cout<<"El nombre del jugador no es valido, debe ser menor a 9 caracteres y no contener espacios"<<std::endl;
+                continue;
+                }
                 std::string nombre_jugador = instruccion[1];
                 std::cout << "Procesando fortificacion para el jugador: " << nombre_jugador << "..." << std::endl;
             } else {
@@ -187,7 +202,12 @@ int main() {
                 std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
                 continue;
             }
+            
             if (instruccion.size() == 2) {
+                if (!esArchivoBinValido(instruccion[1])) {
+                std::cout << "El archivo no es valido, debe ser un archivo binario con extension .bin" << std::endl;
+                continue;
+            }
                 std::string archivo = instruccion[1];
                 std::cout << "Guardando y comprimiendo la partida en el archivo: " << archivo << "..." << std::endl;
             } else {
@@ -201,9 +221,14 @@ int main() {
                 std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
                 continue;
             }
+            
             if (instruccion.size() == 3) {
+                if(!nombreValido(instruccion[1])){
+                std::cout<<"El nombre del jugador no es valido, debe ser menor a 9 caracteres y no contener espacios"<<std::endl;
+                continue;
+                }
                 std::string nombre_jugador = instruccion[1];
-                std::string territorio = instruccion[2];
+                int territorio = std::stoi(instruccion[2]);
                 std::cout << "Calculando costo de conquista del territorio " << territorio << " para el jugador " << nombre_jugador << "..." << std::endl;
             } else {
                 std::cout << "Comando incompleto o incorrecto. Uso: costo_conquista <nombre_jugador> <territorio>" << std::endl;
@@ -216,7 +241,12 @@ int main() {
                 std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
                 continue;
             }
+            
             if (instruccion.size() == 2) {
+                if(!nombreValido(instruccion[1])){
+                std::cout<<"El nombre del jugador no es valido, debe ser menor a 9 caracteres y no contener espacios"<<std::endl;
+                continue;
+                }
                 std::string nombre_jugador = instruccion[1];
                 std::cout << "Calculando la conquista mas barata para el jugador: " << nombre_jugador << "..." << std::endl;
             } else {

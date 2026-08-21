@@ -11,14 +11,14 @@ bool esTodoNumerosValido(std::string str){
     return true;
 }
 
-bool nombrevalidoValido(std::string nombre){
+bool nombreValido(std::string nombre){
     if(nombre.size() < 9){
+        return true;
         for(char c : nombre){
             if(c ==' '){
-                return false;
+                return true;
             }
         }
-        return true;
     }
     return false;
 }
@@ -33,6 +33,18 @@ bool esArchivotxtValido(std::string archivo){
     }
 
 }
+
+bool esArchivoBinValido(std::string archivo){
+    // Verificar si el archivo tiene la extensión ".bin"
+    std::string extraccion = archivo.substr(archivo.size() - 4);
+    if (archivo.size() >= 4 && extraccion == ".bin") {
+        return true;
+    } else {
+        return false;
+    }
+
+}
+
 
 /*
 

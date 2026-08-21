@@ -12,15 +12,15 @@ bool esTodoNumerosValido(std::string str){
 }
 
 bool nombreValido(std::string nombre){
-    if(nombre.size() < 9){
-        return true;
-        for(char c : nombre){
+    if(nombre.size() >= 9){
+        return false;
+    }
+     for(char c : nombre){
             if(c ==' '){
-                return true;
+                return false;
             }
         }
-    }
-    return false;
+    return true;
 }
 
 bool esArchivotxtValido(std::string archivo){

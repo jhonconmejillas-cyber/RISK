@@ -228,6 +228,10 @@ int main() {
                 continue;
                 }
                 std::string nombre_jugador = instruccion[1];
+                if(!esTodoNumerosValido(instruccion[2])){
+                std::cout<<"El territorio no es valido, debe ser un numero"<<std::endl;
+                continue;
+                }
                 int territorio = std::stoi(instruccion[2]);
                 std::cout << "Calculando costo de conquista del territorio " << territorio << " para el jugador " << nombre_jugador << "..." << std::endl;
             } else {

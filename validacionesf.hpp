@@ -5,10 +5,10 @@
 bool esTodoNumerosValido(std::string str){
     for(char c : str){
         if(c>=48 && c<=57){
-            return false;
+            return true;
         }
     }
-    return true;
+    return false;
 }
 
 bool nombreValido(std::string nombre){

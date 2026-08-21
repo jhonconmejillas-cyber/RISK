@@ -33,6 +33,10 @@ class GameManager{
         void deserializacion(std::string * buffer);
         void setTerritorios(std::vector<territory> t);
         void setJugadores(std::vector<player> p);
+        // bool jugadorValido(const std::string& nombre);
+        bool getJuegoIniciado();
+        std::vector<player> getJugadores();
+        std::vector<territory> getTerritorios();
 
 };
 

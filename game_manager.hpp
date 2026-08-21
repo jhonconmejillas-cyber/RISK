@@ -1,4 +1,5 @@
 #include "structs.h"
+#include "validacionesf.hpp"
 
 GameManager::GameManager() {
     juego_iniciado = false; // Constructor por defecto
@@ -17,14 +18,22 @@ bool GameManager::readStartFile(std::string fileName){
 
     if(file.is_open()){
         std::cout<<"se logro abrir el archivo"<<std::endl;
+        file.seekg(0, std::ios::end);// lleva el cursor al final del archivo
+        long size = file.tellg(); // obtiene la posición actual del cursor (que es el tamaño del archivo)
+        if(size == 0){// si el tamaño es cero significa que el archivo esta vacio
+            std::cout<<"el archivo esta vacio"<<std::endl;
+            return false;
+        }
+        file.seekg(0, std::ios::beg); // lleva el cursor al inicio del archivo
         int i = 0;
-        while(getline(file, linea,',')){
-                buffer[i]= linea;
+        std::string token;
+        while(file >> token){
+                buffer[i]= token;
             i++;
         }
         file.close();
     }else{
-        std::cout<< " no se puede abrir el archivo"<<std::endl;
+        return false;
     }
     deserializacion(buffer);
    std::cout<<"cantidad de jugadores:"<<buffer[0]<<std::endl;
@@ -87,4 +96,16 @@ void GameManager::setTerritorios(std::vector<territory> t){
 
 void GameManager::setJugadores(std::vector<player> p){
     jugadores = p;
+}
+
+bool GameManager::getJuegoIniciado() {
+    return juego_iniciado;
+}
+
+std::vector<player> GameManager::getJugadores() {
+    return jugadores;
+}
+
+std::vector<territory> GameManager::getTerritorios() {
+    return territorios;
 }

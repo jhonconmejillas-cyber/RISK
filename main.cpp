@@ -31,15 +31,15 @@ int main() {
             if (instruccion.size() == 1) { // Que valide si es de tamaño 1 es para ver si escribió solamente ayuda o ayuda con algún comando específico
                 std::cout << "Comandos disponibles:" << std::endl; // Ayuda general para mostrar todos los comandos
                 std::cout << "inicializar, obtener_unidades, atacar, fortificar, estado_juego, guardar, guardar_comprimido, costo_conquista, conquista_mas_barata, salir" << std::endl;
-            } else if (instruccion.size() == 2) { 
+            } else if (instruccion.size() == 2) {
                 std::string comando_ayuda = instruccion[1];
                 if (comando_ayuda == "inicializar") {
-                    std::cout << "Uso: Inicializar <nombre_archivo>" << std::endl;
+                    std::cout << "Uso: inicializar <archivo_inicio.txt>" << std::endl;
                     std::cout << "Inicializa el juego con los datos contenidos en el archivo de texto" << std::endl;
-                } 
+                }
                 else if (comando_ayuda == "obtener_unidades") {
                     std::cout << "Uso: obtener_unidades <nombre_jugador>" << std::endl;
-                    std::cout << "Inicia el proceso para que el jugador reclame y ubique nuevas unidades para su ejercito" << std:: endl;
+                    std::cout << "Inicia el proceso para que el jugador reclame y ubique nuevas unidades para su ejercito" << std::endl;
                 }
                 else if (comando_ayuda == "atacar") {
                     std::cout << "Uso: atacar <nombre_jugador>" << std::endl;
@@ -47,7 +47,7 @@ int main() {
                 }
                 else if (comando_ayuda == "fortificar") {
                     std::cout << "Uso: fortificar <nombre_jugador>" << std::endl;
-                    std::cout << "Inicia la fase de fortificacion, lo cual le permite al jugador mover unidades entre territorios vecinos propios" << std::         endl;
+                    std::cout << "Inicia la fase de fortificacion, lo cual le permite al jugador mover unidades entre territorios vecinos propios" << std::endl;
                 }
                 else if (comando_ayuda == "estado_juego") {
                     std::cout << "Uso: estado_juego" << std::endl;
@@ -79,23 +79,152 @@ int main() {
             } else {
                 std::cout << "Formato incorrecto. Uso: ayuda [comando]" << std::endl; // Caso en el que está mal escrito el comando de ayuda
             }
-        } 
-        
-	if (comando == "salir") {
-            exit(0); // Cierra el juego y termina la ejecucion
         }
 
-        if (comando == "inicializar") {
+        else if (comando == "salir") {
+            if (instruccion.size() == 1) {
+                exit(0); // Cierra el juego y termina la ejecucion
+            } else {
+                std::cout << "Comando incompleto o incorrecto. Uso: salir" << std::endl;
+            }
+        }
+
+        else if (comando == "inicializar") {
             // AQUÍ IRA TODO LO DE LA ENTREGA 1
             if (instruccion.size() == 2) { // Cambiado 'tokens' por 'instruccion'
                 std::string archivo = instruccion[1]; // Cambiado 'tokens' por 'instruccion'
                 std::cout << "Validando inicializacion con el archivo: " << archivo << "..." << std::endl;
-                bool read = juego.readStartFile(archivo); // Llamada a la función readStartFile con el nombre del archivo proporcionado por el usuario
+                if(!esArchivotxtValido(archivo)){
+                    std::cout<<"El archivo no es valido, debe ser un archivo de texto plano con extension .txt"<<std::endl;
+                    continue;
+                }
+                else{
+                    bool read = juego.readStartFile(archivo); // Llamada a la función readStartFile con el nombre del archivo proporcionado por el usuario
+                    if(read){
+                        std::cout << "El juego ha sido inicializado correctamente con el archivo: " << archivo << std::endl;
+                    } else {
+                        std::cout << "No se pudo inicializar el juego con el archivo: " << archivo << std::endl;
+                    }
+                }
+                
             } else {
                 std::cout << "Comando incompleto o incorrecto. Uso: inicializar <archivo_inicio.txt>" << std::endl;
             }
         }
-        else { // MÁS ADELANTE HAY QUE PONER ESTE ELSE QUE ES LA OPCIÓN DE POR SI NO RECONOCE EL COMANDO COMO ALGO APARTE
+
+        else if (comando == "obtener_unidades") {
+            // AQUÍ IRA TODO LO DE LA ENTREGA 1
+            if(!juego.getJuegoIniciado()) {
+                std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
+                continue;
+            }
+            if (instruccion.size() == 2) {
+                std::string nombre_jugador = instruccion[1];
+                std::cout << "Procesando obtencion de unidades para el jugador: " << nombre_jugador << "..." << std::endl;
+            } else {
+                std::cout << "Comando incompleto o incorrecto. Uso: obtener_unidades <nombre_jugador>" << std::endl;
+            }
+        }
+
+        else if (comando == "atacar") {
+            // AQUÍ IRA TODO LO DE LA ENTREGA 1
+            if(!juego.getJuegoIniciado()) {
+                std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
+                continue;
+            }
+            
+            if (instruccion.size() == 2) {
+                std::string nombre_jugador = instruccion[1];
+                std::cout << "Procesando ataque para el jugador: " << nombre_jugador << "..." << std::endl;
+            } else {
+                std::cout << "Comando incompleto o incorrecto. Uso: atacar <nombre_jugador>" << std::endl;
+            }
+        }
+
+        else if (comando == "fortificar") {
+            if(!juego.getJuegoIniciado()) {
+                std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
+                continue;
+            }
+            if (instruccion.size() == 2) {
+                std::string nombre_jugador = instruccion[1];
+                std::cout << "Procesando fortificacion para el jugador: " << nombre_jugador << "..." << std::endl;
+            } else {
+                std::cout << "Comando incompleto o incorrecto. Uso: fortificar <nombre_jugador>" << std::endl;
+            }
+        }
+
+        else if (comando == "estado_juego") {
+            // AQUÍ IRA TODO LO DE LA ENTREGA 1
+            if(!juego.getJuegoIniciado()) {
+                std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
+                continue;
+            }
+            if (instruccion.size() == 1) {
+                std::cout << "Mostrando el estado actual del juego..." << std::endl;
+            } else {
+                std::cout << "Comando incompleto o incorrecto. Uso: estado_juego" << std::endl;
+            }
+        }
+
+        else if (comando == "guardar") {
+            // AQUÍ IRA TODO LO DE LA ENTREGA 2
+            if(!juego.getJuegoIniciado()) {
+                std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
+                continue;
+            }
+            if (instruccion.size() == 2) {
+                std::string archivo = instruccion[1];
+                std::cout << "Guardando la partida en el archivo: " << archivo << "..." << std::endl;
+            } else {
+                std::cout << "Comando incompleto o incorrecto. Uso: guardar <nombre_archivo>" << std::endl;
+            }
+        }
+
+        else if (comando == "guardar_comprimido") {
+            // AQUÍ IRA TODO LO DE LA ENTREGA 2
+            if(!juego.getJuegoIniciado()) {
+                std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
+                continue;
+            }
+            if (instruccion.size() == 2) {
+                std::string archivo = instruccion[1];
+                std::cout << "Guardando y comprimiendo la partida en el archivo: " << archivo << "..." << std::endl;
+            } else {
+                std::cout << "Comando incompleto o incorrecto. Uso: guardar_comprimido <nombre_archivo.bin>" << std::endl;
+            }
+        }
+
+        else if (comando == "costo_conquista") {
+            // AQUÍ IRA TODO LO DE LA ENTREGA 3
+            if(!juego.getJuegoIniciado()) {
+                std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
+                continue;
+            }
+            if (instruccion.size() == 3) {
+                std::string nombre_jugador = instruccion[1];
+                std::string territorio = instruccion[2];
+                std::cout << "Calculando costo de conquista del territorio " << territorio << " para el jugador " << nombre_jugador << "..." << std::endl;
+            } else {
+                std::cout << "Comando incompleto o incorrecto. Uso: costo_conquista <nombre_jugador> <territorio>" << std::endl;
+            }
+        }
+
+        else if (comando == "conquista_mas_barata") {
+            // AQUÍ IRA TODO LO DE LA ENTREGA 3
+            if(!juego.getJuegoIniciado()) {
+                std::cout << "El juego no ha sido inicializado. Por favor, inicializa el juego antes de obtener unidades." << std::endl;
+                continue;
+            }
+            if (instruccion.size() == 2) {
+                std::string nombre_jugador = instruccion[1];
+                std::cout << "Calculando la conquista mas barata para el jugador: " << nombre_jugador << "..." << std::endl;
+            } else {
+                std::cout << "Comando incompleto o incorrecto. Uso: conquista_mas_barata <nombre_jugador>" << std::endl;
+            }
+        }
+
+        else { // Caso en el que no se reconoce el comando ingresado
             std::cout << "Comando no reconocido. Escribe 'ayuda' para ver la lista de comandos." << std::endl;
         }
     }

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Plan de pruebas — comando atacar (Risk)</title>
+<style>
+  @page { size: Letter; margin: 18mm 16mm; }
+  :root{
+    --ink:#1c2530; --sub:#4b5768; --line:#d7dde5; --bg:#ffffff; --panel:#f5f7fa;
+    --accent:#2453ff; --peor:#d64545; --mejor:#2e7dd6; --rondas:#1a9e6f; --code-bg:#0f172a; --code-ink:#e2e8f0;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size:12.5px; line-height:1.55; }
+  h1{ font-size:22px; margin:0 0 4px; }
+  h2{ font-size:16px; margin:26px 0 8px; padding-bottom:5px; border-bottom:2px solid var(--ink); }
+  h3{ font-size:13.5px; margin:16px 0 6px; color:var(--ink); }
+  p{ margin:6px 0; color:var(--ink); }
+  .subtitle{ color:var(--sub); font-size:13px; margin-bottom:2px;}
+  .meta{ color:var(--sub); font-size:11px; margin-bottom:14px; }
+  .cover{ border-bottom:3px solid var(--ink); padding-bottom:14px; margin-bottom:18px;}
+  .tag{ display:inline-block; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:2px 8px; font-size:10.5px; color:var(--sub); margin-right:6px;}
+  code, pre{ font-family: "Consolas","SFMono-Regular",Menlo,monospace; }
+  pre{ background:var(--code-bg); color:var(--code-ink); padding:10px 12px; border-radius:6px; font-size:10.6px; overflow-x:auto; line-height:1.5; margin:8px 0; }
+  pre .c{ color:#7dd3fc; } /* comentario */
+  pre .k{ color:#fca5a5; } /* palabra clave / medicion */
+  .cmdbox{ background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:4px; padding:8px 12px; font-family:Consolas,Menlo,monospace; font-size:10.8px; margin:8px 0; white-space:pre-wrap; }
+  table{ border-collapse:collapse; width:100%; margin:8px 0 4px; font-size:10.6px; }
+  th,td{ border:1px solid var(--line); padding:3px 6px; text-align:right; }
+  th{ background:var(--panel); font-weight:600; }
+  td:first-child, th:first-child{ text-align:left; }
+  .cols3{ columns:2; column-gap:22px; }
+  .note{ background:var(--panel); border-left:4px solid var(--accent); padding:8px 12px; border-radius:4px; font-size:11.3px; margin:8px 0; }
+  .warn{ background:#fff4ec; border-left:4px solid #d97a2b; padding:8px 12px; border-radius:4px; font-size:11.3px; margin:8px 0; }
+  .chart-wrap{ margin:10px 0 4px; }
+  .caption{ font-size:11px; color:var(--sub); margin:4px 0 14px; }
+  .legend-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:middle;}
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .pagebreak{ page-break-before: always; }
+  .small{ font-size:10.5px; color:var(--sub); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="subtitle">Pontificia Universidad Javeriana — Estructuras de Datos</div>
+  <h1>Plan de pruebas: comando <code>atacar</code></h1>
+  <div class="meta">Proyecto Risk · Entrega 1 · Componente 1 (estructuras lineales) · Medición de desempeño con <code>&lt;chrono&gt;</code></div>
+  <span class="tag">Búsqueda lineal O(n)</span>
+  <span class="tag">Simulación de batalla</span>
+  <span class="tag">Mejor vs. peor caso</span>
+  <span class="tag">Datos reales, medidos en esta máquina</span>
+</div>
+
+<h2>1. Objetivo y alcance</h2>
+<p>
+Este documento complementa el plan de pruebas funcional del comando <code>atacar</code> (validaciones y casos de uso)
+con una <strong>medición de desempeño</strong> de los dos algoritmos que ese comando ejecuta internamente:
+</p>
+<ul>
+  <li><strong>Búsqueda de un territorio por id</strong> (<code>buscarTerritorioPorID</code>): recorre linealmente el
+      vector de territorios — la estructura lineal del Componente 1 — hasta encontrar el id buscado.</li>
+  <li><strong>Una ronda de batalla</strong> (<code>jugarRondaBatalla</code>): lanza los dados del atacante y del
+      defensor y compara para descontar unidades.</li>
+</ul>
+<p>
+Ambas funciones están definidas en <code>atacar.hpp</code> y son <strong>las mismas</strong> que usa
+<code>comandoAtacar()</code> dentro del programa interactivo — no se reimplementó nada para la prueba.
+</p>
+
+<h2>2. Dónde queda <code>chrono</code> en el código</h2>
+<p>
+Siguiendo el mismo patrón de <code>test_suma.cxx</code> / <code>test_sort_random.cxx</code> visto en clase, el
+cronómetro <strong>no se coloca dentro del comando interactivo</strong> (que depende de <code>cin</code> y no se
+puede automatizar con un <code>for</code> de consola). En vez de eso, se creó un programa de prueba aparte,
+<code>test_atacar.cxx</code>, que incluye <code>atacar.hpp</code> y cronometra directamente esas dos funciones:
+</p>
+
+<pre><span class="c">// test_atacar.cxx — Medición 1: búsqueda lineal (se repite REPS veces y se</span>
+<span class="c">// promedia, para que el ruido del reloj no domine una medición tan corta)</span>
+<span class="k">auto</span> start = std::chrono::steady_clock::now();
+<span class="k">for</span> (<span class="k">int</span> rep = 0; rep &lt; REPS; ++rep)
+    encontrado = buscarTerritorioPorID(id_buscado, territorios);   <span class="c">// misma funcion de atacar.hpp</span>
+<span class="k">auto</span> end = std::chrono::steady_clock::now();
+tiempo_busqueda = duration_cast&lt;nanoseconds&gt;(end - start).count() / REPS;
+
+<span class="c">// Medición 2: N rondas de batalla completas</span>
+start = std::chrono::steady_clock::now();
+<span class="k">for</span> (<span class="k">int</span> r = 0; r &lt; num_rondas; ++r)
+    jugarRondaBatalla(&amp;t_origen, &amp;t_destino, <span class="k">false</span>);            <span class="c">// misma funcion de atacar.hpp</span>
+end = std::chrono::steady_clock::now();
+tiempo_batalla = duration_cast&lt;nanoseconds&gt;(end - start).count();</pre>
+
+<div class="note">
+<strong>Por qué <code>steady_clock</code> y no <code>system_clock</code>:</strong> en la primera corrida se usó
+<code>system_clock</code> (como en el ejemplo de clase) y apareció una medición <strong>negativa</strong>
+(<code>-638569 ns</code>) para <code>n=75000</code>. Eso ocurre porque <code>system_clock</code> es la hora del
+reloj del sistema, que no está garantizada como monótona (puede ajustarse hacia atrás, p. ej. por sincronización
+NTP). <code>steady_clock</code> sí es monótono y es el correcto para medir <em>duraciones</em>; tras el cambio no
+volvió a aparecer ningún valor negativo.
+</div>
+
+<h2>3. Entradas de prueba (datos usados)</h2>
+<p>El programa <code>test_atacar.exe</code> recibe el tamaño del caso por línea de comandos — no por teclado — para
+poder barrerlo automáticamente con un <code>for</code>:</p>
+<div class="cmdbox">./test_atacar.exe &lt;num_territorios&gt; &lt;num_rondas&gt; [caso_busqueda]
+  caso_busqueda = 1  →  MEJOR caso: se busca el id=1 (primer elemento del vector)
+  caso_busqueda = 2  →  PEOR  caso: se busca el id=num_territorios (último elemento)  [por defecto]</div>
+
+<p>Se armaron tres barridos, cada uno variando <strong>un solo dato de entrada</strong> para aislar su efecto:</p>
+<table>
+  <tr><th>Barrido</th><th>Qué varía</th><th>Qué se mantiene fijo</th><th>Rango</th><th>Puntos</th></tr>
+  <tr><td>A — Peor caso de búsqueda</td><td>num_territorios</td><td>caso_busqueda=2 (id al final)</td><td>5&nbsp;000 – 100&nbsp;000</td><td>20</td></tr>
+  <tr><td>B — Mejor caso de búsqueda</td><td>num_territorios</td><td>caso_busqueda=1 (id al inicio)</td><td>5&nbsp;000 – 100&nbsp;000</td><td>20</td></tr>
+  <tr><td>C — Rondas de batalla</td><td>num_rondas</td><td>num_territorios=42 (tablero real de Risk)</td><td>1&nbsp;000 – 191&nbsp;000</td><td>20</td></tr>
+</table>
+
+<h2>4. Comandos de consola usados</h2>
+<p>Todo el barrido se hizo con <code>for</code> de PowerShell (sin Python): se compila una sola vez y luego se
+invoca el ejecutable muchas veces con distinto argumento, redirigiendo cada línea de salida (formato CSV) al mismo
+archivo de tabla con <code>&gt;&gt;</code>.</p>
+
+<pre><span class="c"># Compilacion (una sola vez)</span>
+g++ -std=c++17 -O2 test_atacar.cxx -o test_atacar.exe
+
+<span class="c"># Barrido A: peor caso, variando num_territorios (num_rondas=1, caso=2)</span>
+"num_territorios;num_rondas;caso_busqueda;encontrado;tiempo_busqueda_ns;tiempo_batalla_ns" `
+  | Out-File atacar_table_busqueda_peor.csv -Encoding ascii
+for ($n=5000; $n -le 100000; $n+=5000) { .\test_atacar.exe $n 1 2 &gt;&gt; atacar_table_busqueda_peor.csv }
+
+<span class="c"># Barrido B: mejor caso, variando num_territorios (num_rondas=1, caso=1)</span>
+"num_territorios;num_rondas;caso_busqueda;encontrado;tiempo_busqueda_ns;tiempo_batalla_ns" `
+  | Out-File atacar_table_busqueda_mejor.csv -Encoding ascii
+for ($n=5000; $n -le 100000; $n+=5000) { .\test_atacar.exe $n 1 1 &gt;&gt; atacar_table_busqueda_mejor.csv }
+
+<span class="c"># Barrido C: rondas de batalla sobre el tablero real (42 territorios)</span>
+"num_territorios;num_rondas;caso_busqueda;encontrado;tiempo_busqueda_ns;tiempo_batalla_ns" `
+  | Out-File atacar_table_rondas.csv -Encoding ascii
+for ($r=1000; $r -le 191000; $r+=10000) { .\test_atacar.exe 42 $r 2 &gt;&gt; atacar_table_rondas.csv }</pre>
+
+<div class="small">Equivalente en Windows CMD: <code>for /L %n in (5000,5000,100000) do test_atacar.exe %n 1 2 &gt;&gt; atacar_table_busqueda_peor.csv</code></div>
+
+<div class="pagebreak"></div>
+
+<h2>5. Gráfica 1 — Búsqueda lineal: mejor caso vs. peor caso</h2>
+<div class="chart-wrap">
+<svg viewBox="0 0 820 380" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <!-- grid horizontal (log) -->
+  <g stroke="#e3e8ee" stroke-width="1">
+    <line x1="60" y1="340" x2="760" y2="340"/>
+    <line x1="60" y1="290" x2="760" y2="290"/>
+    <line x1="60" y1="240" x2="760" y2="240"/>
+    <line x1="60" y1="190" x2="760" y2="190"/>
+    <line x1="60" y1="140" x2="760" y2="140"/>
+    <line x1="60" y1="90"  x2="760" y2="90"/>
+    <line x1="60" y1="40"  x2="760" y2="40"/>
+  </g>
+  <!-- ejes -->
+  <line x1="60" y1="40" x2="60" y2="340" stroke="#1c2530" stroke-width="1.4"/>
+  <line x1="60" y1="340" x2="760" y2="340" stroke="#1c2530" stroke-width="1.4"/>
+  <!-- Y labels (ns en escala log) -->
+  <g font-size="10" fill="#4b5768" text-anchor="end" font-family="Consolas,monospace">
+    <text x="54" y="343">1 ns</text>
+    <text x="54" y="293">10 ns</text>
+    <text x="54" y="243">100 ns</text>
+    <text x="54" y="193">1 &#956;s</text>
+    <text x="54" y="143">10 &#956;s</text>
+    <text x="54" y="93">100 &#956;s</text>
+    <text x="54" y="43">1 ms</text>
+  </g>
+  <!-- X labels -->
+  <g font-size="10" fill="#4b5768" text-anchor="middle" font-family="Consolas,monospace">
+    <text x="60" y="356">5k</text>
+    <text x="244" y="356">30k</text>
+    <text x="428" y="356">55k</text>
+    <text x="612" y="356">80k</text>
+    <text x="760" y="356">100k</text>
+  </g>
+  <text x="410" y="373" font-size="11" fill="#1c2530" text-anchor="middle">num_territorios (tamaño del vector)</text>
+
+  <!-- PEOR caso -->
+  <polyline fill="none" stroke="#d64545" stroke-width="2.2" stroke-linejoin="round"
+    points="60.0,145.6 96.8,103.5 133.7,100.1 170.5,101.5 207.4,83.8 244.2,69.4 281.1,80.8 317.9,59.9 354.7,59.3 391.6,60.0 428.4,60.8 465.3,56.1 502.1,57.3 538.9,64.6 575.8,57.0 612.6,55.6 649.5,53.4 686.3,57.4 723.2,55.2 760.0,53.2"/>
+  <!-- MEJOR caso -->
+  <polyline fill="none" stroke="#2e7dd6" stroke-width="2.2" stroke-linejoin="round"
+    points="60.0,324.9 96.8,324.9 133.7,316.1 170.5,324.9 207.4,324.9 244.2,324.9 281.1,324.9 317.9,324.9 354.7,324.9 391.6,324.9 428.4,324.9 465.3,324.9 502.1,324.9 538.9,324.9 575.8,324.9 612.6,324.9 649.5,324.9 686.3,324.9 723.2,316.1 760.0,324.9"/>
+
+  <!-- leyenda -->
+  <circle cx="590" cy="55" r="5" fill="#d64545"/><text x="600" y="59" font-size="11" fill="#1c2530">Peor caso (id al final del vector)</text>
+  <circle cx="590" cy="72" r="5" fill="#2e7dd6"/><text x="600" y="76" font-size="11" fill="#1c2530">Mejor caso (id al inicio del vector)</text>
+</svg>
+</div>
+<p class="caption">
+Eje Y en escala logarítmica (cada línea de grilla es 10× la anterior) porque el mejor caso (~2–3 ns) y el peor caso
+(hasta ~544 &#956;s) difieren en casi cinco órdenes de magnitud — en escala lineal el mejor caso sería indistinguible de cero.
+</p>
+<div class="note">
+<strong>Lectura:</strong> el mejor caso es una recta <em>horizontal</em>: no importa si el vector tiene 5&nbsp;000 o
+100&nbsp;000 territorios, encontrar el <strong>primer</strong> elemento siempre cuesta lo mismo — es <strong>O(1)</strong>.
+El peor caso <strong>sube</strong> con el tamaño del vector: encontrar el <strong>último</strong> elemento obliga a
+recorrer todos los anteriores — es <strong>O(n)</strong>. Esta es exactamente la razón de diseño por la que, en
+Entrega&nbsp;2/3, conviene reemplazar esta búsqueda lineal por una estructura indexada (p. ej. usar el id como índice
+directo, ya que <code>territorios[id-1]</code> es O(1) y de hecho así se usa en <code>deserializacion</code>).
+</div>
+
+<h2>6. Gráfica 2 — Peor caso en detalle (escala lineal)</h2>
+<div class="chart-wrap">
+<svg viewBox="0 0 820 380" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#e3e8ee" stroke-width="1">
+    <line x1="60" y1="340" x2="760" y2="340"/>
+    <line x1="60" y1="285.5" x2="760" y2="285.5"/>
+    <line x1="60" y1="230.9" x2="760" y2="230.9"/>
+    <line x1="60" y1="176.4" x2="760" y2="176.4"/>
+    <line x1="60" y1="121.8" x2="760" y2="121.8"/>
+    <line x1="60" y1="67.3"  x2="760" y2="67.3"/>
+  </g>
+  <line x1="60" y1="40" x2="60" y2="340" stroke="#1c2530" stroke-width="1.4"/>
+  <line x1="60" y1="340" x2="760" y2="340" stroke="#1c2530" stroke-width="1.4"/>
+  <g font-size="10" fill="#4b5768" text-anchor="end" font-family="Consolas,monospace">
+    <text x="54" y="343">0</text>
+    <text x="54" y="289">100 &#956;s</text>
+    <text x="54" y="234">200 &#956;s</text>
+    <text x="54" y="180">300 &#956;s</text>
+    <text x="54" y="125">400 &#956;s</text>
+    <text x="54" y="70">500 &#956;s</text>
+  </g>
+  <g font-size="10" fill="#4b5768" text-anchor="middle" font-family="Consolas,monospace">
+    <text x="60" y="356">5k</text>
+    <text x="244" y="356">30k</text>
+    <text x="428" y="356">55k</text>
+    <text x="612" y="356">80k</text>
+    <text x="760" y="356">100k</text>
+  </g>
+  <text x="410" y="373" font-size="11" fill="#1c2530" text-anchor="middle">num_territorios (tamaño del vector)</text>
+
+  <polyline fill="none" stroke="#d64545" stroke-width="2.2" stroke-linejoin="round"
+    points="60.0,335.8 96.8,310.8 133.7,305.8 170.5,307.9 207.4,267.6 244.2,199.1 281.1,256.7 317.9,122.1 354.7,116.2 391.6,123.1 428.4,130.8 465.3,79.7 502.1,94.3 538.9,164.1 575.8,91.1 612.6,74.0 649.5,45.3 686.3,95.7 723.2,68.5 760.0,43.2"/>
+  <g fill="#d64545">
+    <circle cx="60.0" cy="335.8" r="2.6"/><circle cx="96.8" cy="310.8" r="2.6"/><circle cx="133.7" cy="305.8" r="2.6"/>
+    <circle cx="170.5" cy="307.9" r="2.6"/><circle cx="207.4" cy="267.6" r="2.6"/><circle cx="244.2" cy="199.1" r="2.6"/>
+    <circle cx="281.1" cy="256.7" r="2.6"/><circle cx="317.9" cy="122.1" r="2.6"/><circle cx="354.7" cy="116.2" r="2.6"/>
+    <circle cx="391.6" cy="123.1" r="2.6"/><circle cx="428.4" cy="130.8" r="2.6"/><circle cx="465.3" cy="79.7"  r="2.6"/>
+    <circle cx="502.1" cy="94.3"  r="2.6"/><circle cx="538.9" cy="164.1" r="2.6"/><circle cx="575.8" cy="91.1" r="2.6"/>
+    <circle cx="612.6" cy="74.0"  r="2.6"/><circle cx="649.5" cy="45.3"  r="2.6"/><circle cx="686.3" cy="95.7" r="2.6"/>
+    <circle cx="723.2" cy="68.5"  r="2.6"/><circle cx="760.0" cy="43.2"  r="2.6"/>
+  </g>
+</svg>
+</div>
+<p class="caption">Cada punto es una corrida real de <code>test_atacar.exe</code> (promedio de 3&nbsp;000 búsquedas internas). Tendencia general creciente, con ruido propio del sistema operativo (otros procesos, caché) entre corridas puntuales.</p>
+<div class="note">
+<strong>Lectura:</strong> aun con ruido, la tendencia de fondo es <strong>creciente y aproximadamente proporcional
+a n</strong> (de ~8&nbsp;&#956;s en 5&nbsp;000 territorios a ~540&nbsp;&#956;s en 100&nbsp;000), consistente con el
+O(n) esperado de un recorrido secuencial sobre <code>std::vector&lt;territory&gt;</code>. El ruido punto a punto es
+normal al medir intervalos tan cortos (microsegundos) en un sistema operativo con multitarea — por eso la Gráfica&nbsp;1
+promedia 3&nbsp;000 repeticiones por punto en vez de una sola búsqueda.
+</div>
+
+<div class="pagebreak"></div>
+
+<h2>7. Gráfica 3 — Tiempo de batalla según el número de rondas</h2>
+<div class="chart-wrap">
+<svg viewBox="0 0 820 380" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#e3e8ee" stroke-width="1">
+    <line x1="60" y1="340" x2="760" y2="340"/>
+    <line x1="60" y1="251.8" x2="760" y2="251.8"/>
+    <line x1="60" y1="163.5" x2="760" y2="163.5"/>
+    <line x1="60" y1="75.3"  x2="760" y2="75.3"/>
+  </g>
+  <line x1="60" y1="40" x2="60" y2="340" stroke="#1c2530" stroke-width="1.4"/>
+  <line x1="60" y1="340" x2="760" y2="340" stroke="#1c2530" stroke-width="1.4"/>
+  <g font-size="10" fill="#4b5768" text-anchor="end" font-family="Consolas,monospace">
+    <text x="54" y="343">0</text>
+    <text x="54" y="255">50 ms</text>
+    <text x="54" y="167">100 ms</text>
+    <text x="54" y="79">150 ms</text>
+  </g>
+  <g font-size="10" fill="#4b5768" text-anchor="middle" font-family="Consolas,monospace">
+    <text x="60" y="356">1k</text>
+    <text x="240" y="356">50k</text>
+    <text x="424" y="356">100k</text>
+    <text x="608" y="356">150k</text>
+    <text x="760" y="356">191k</text>
+  </g>
+  <text x="410" y="373" font-size="11" fill="#1c2530" text-anchor="middle">num_rondas (rondas de batalla simuladas)</text>
+
+  <polyline fill="none" stroke="#1a9e6f" stroke-width="2.2" stroke-linejoin="round"
+    points="60.0,338.7 96.8,325.8 133.7,309.0 170.5,302.7 207.4,285.2 244.2,249.3 281.1,264.6 317.9,256.4 354.7,249.0 391.6,231.3 428.4,233.9 465.3,197.3 502.1,65.7 538.9,46.2 575.8,66.3 612.6,174.2 649.5,157.5 686.3,147.6 723.2,132.6 760.0,129.0"/>
+  <g fill="#1a9e6f">
+    <circle cx="60.0" cy="338.7" r="2.6"/><circle cx="96.8" cy="325.8" r="2.6"/><circle cx="133.7" cy="309.0" r="2.6"/>
+    <circle cx="170.5" cy="302.7" r="2.6"/><circle cx="207.4" cy="285.2" r="2.6"/><circle cx="244.2" cy="249.3" r="2.6"/>
+    <circle cx="281.1" cy="264.6" r="2.6"/><circle cx="317.9" cy="256.4" r="2.6"/><circle cx="354.7" cy="249.0" r="2.6"/>
+    <circle cx="391.6" cy="231.3" r="2.6"/><circle cx="428.4" cy="233.9" r="2.6"/><circle cx="465.3" cy="197.3" r="2.6"/>
+    <circle cx="502.1" cy="65.7"  r="2.6"/><circle cx="538.9" cy="46.2"  r="2.6"/><circle cx="575.8" cy="66.3" r="2.6"/>
+    <circle cx="612.6" cy="174.2" r="2.6"/><circle cx="649.5" cy="157.5" r="2.6"/><circle cx="686.3" cy="147.6" r="2.6"/>
+    <circle cx="723.2" cy="132.6" r="2.6"/><circle cx="760.0" cy="129.0" r="2.6"/>
+  </g>
+</svg>
+</div>
+<p class="caption">Tiempo total de simular <em>num_rondas</em> rondas de batalla (3 dados atacante + 2 dados defensor + comparación) sobre el tablero real de 42 territorios, con semilla fija (<code>srand(1)</code>) para que las tiradas sean reproducibles entre corridas.</p>
+<div class="note">
+<strong>Lectura:</strong> el tiempo crece con el número de rondas — cada ronda hace un trabajo <strong>O(1)</strong>
+(6&nbsp;dados fijos + una comparación), así que simular <em>R</em> rondas cuesta <strong>O(R)</strong> en total. La
+dispersión entre puntos vecinos (p.&nbsp;ej. la caída alrededor de 130k) es ruido del sistema operativo, no del
+algoritmo: al ser mediciones de una sola corrida (sin repetición interna, a diferencia de la búsqueda), son más
+sensibles a otros procesos corriendo en la máquina en ese instante.
+</div>
+
+<h2>8. Resumen de resultados</h2>
+<div class="grid">
+<div>
+<h3>Búsqueda — peor caso (extracto)</h3>
+<table>
+<tr><th>territorios</th><th>tiempo (ns)</th></tr>
+<tr><td>5 000</td><td>7 710</td></tr>
+<tr><td>25 000</td><td>132 790</td></tr>
+<tr><td>50 000</td><td>397 674</td></tr>
+<tr><td>75 000</td><td>456 307</td></tr>
+<tr><td>100 000</td><td>544 049</td></tr>
+</table>
+<h3>Búsqueda — mejor caso (extracto)</h3>
+<table>
+<tr><th>territorios</th><th>tiempo (ns)</th></tr>
+<tr><td>5 000</td><td>2</td></tr>
+<tr><td>25 000</td><td>2</td></tr>
+<tr><td>50 000</td><td>2</td></tr>
+<tr><td>75 000</td><td>2</td></tr>
+<tr><td>100 000</td><td>2</td></tr>
+</table>
+</div>
+<div>
+<h3>Rondas de batalla (extracto)</h3>
+<table>
+<tr><th>rondas</th><th>tiempo total (ns)</th><th>ns / ronda</th></tr>
+<tr><td>1 000</td><td>730 300</td><td>730</td></tr>
+<tr><td>41 000</td><td>31 068 100</td><td>758</td></tr>
+<tr><td>91 000</td><td>61 569 900</td><td>677</td></tr>
+<tr><td>141 000</td><td>155 103 000</td><td>1 100</td></tr>
+<tr><td>191 000</td><td>119 578 300</td><td>626</td></tr>
+</table>
+<p class="small">Tablas completas (20 filas c/u) en los archivos <code>atacar_table_busqueda_peor.csv</code>,
+<code>atacar_table_busqueda_mejor.csv</code> y <code>atacar_table_rondas.csv</code> entregados junto al código fuente.</p>
+</div>
+</div>
+
+<h2>9. Conclusiones</h2>
+<ul>
+<li>La búsqueda lineal usada por <code>atacar</code> (<code>buscarTerritorioPorID</code>) se comporta como se espera
+teóricamente: <strong>O(1)</strong> en el mejor caso, <strong>O(n)</strong> en el peor caso. Con 42 territorios
+(tamaño real del tablero) la diferencia es despreciable, pero el ensayo con vectores sintéticos más grandes deja
+visible la tendencia que la teoría predice.</li>
+<li>Cada ronda de batalla tiene costo constante, por lo que atacar <em>R</em> veces cuesta <strong>O(R)</strong>;
+no hay ningún crecimiento oculto de más alto orden dentro del bucle de batalla.</li>
+<li>Medir con <code>steady_clock</code> en vez de <code>system_clock</code> evitó valores negativos causados por
+ajustes del reloj del sistema — recomendado para cualquier medición de duración en <code>&lt;chrono&gt;</code>.</li>
+<li>Para operaciones muy rápidas (una sola búsqueda), promediar sobre miles de repeticiones fue necesario para que
+la señal no se perdiera en el ruido de la medición.</li>
+</ul>
+
+</body>
+</html>

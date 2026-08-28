@@ -1,0 +1,49 @@
+6
+Jhon rojo
+Maria azul
+Pedro verde
+Lucas amarillo
+Sofia negro
+Carlos gris
+1 rojo 3
+2 rojo 3
+3 rojo 3
+4 rojo 3
+5 rojo 2
+6 rojo 2
+7 rojo 2
+8 rojo 1
+9 azul 3
+10 azul 3
+11 azul 3
+12 azul 3
+13 azul 2
+14 azul 2
+15 azul 2
+16 azul 1
+17 verde 3
+18 verde 3
+19 verde 3
+20 verde 3
+21 verde 2
+22 verde 2
+23 verde 2
+24 verde 1
+25 amarillo 3
+26 amarillo 3
+27 amarillo 3
+28 amarillo 2
+29 amarillo 2
+30 amarillo 2
+31 amarillo 2
+32 amarillo 1
+33 negro 3
+34 negro 3
+35 negro 2
+36 negro 2
+37 negro 2
+38 negro 2
+39 negro 2
+40 negro 1
+41 gris 3
+42 gris 2
